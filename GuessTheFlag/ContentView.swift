@@ -8,15 +8,83 @@
 import SwiftUI
 
 struct ContentView: View {
+
+    @State private var showingAlert = false
+    
+   @State  private var countries = ["Estonia", "France", "Germany", "Ireland", "Italy", "Nigeria", "poland", "Spain", "UK", "Ukraine", "US"].map { $0.lowercased() }
+        .shuffled()
+    
+    @State private  var correctAnswer = Int.random(in: 0...2)
+    
+    @State private var showingScore = false
+    @State private var scoreTitle = ""
+    
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        
+        ZStack {
+            
+            LinearGradient(colors: [.blue, .black], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+             
+            VStack(spacing:30){
+                VStack {
+                    Text("Tap the flag of")
+                        .foregroundStyle(.white)
+                        .font(.subheadline.weight(.heavy))
+                    Text(countries[correctAnswer])
+                        .foregroundStyle(.white)
+                        .font(.subheadline.weight(.heavy))
+                }
+                
+                
+                
+                ForEach(0..<3){ number in
+                
+                    Button{
+                        flagTapped(number)
+                    }
+                    label: {
+                        Image(countries[number])
+                            .clipShape(.capsule)
+                            .shadow(radius: 5)
+                    }
+                    
+                }
+                
+            }
+            
+            
+            
+        }   .alert(scoreTitle, isPresented:$showingScore){
+            Button("Continue",action: askQuestion)
         }
-        .padding()
+        message:{
+            Text("Your score")
+        }
+     
+     
     }
+    
+    
+    func flagTapped(_ number : Int){
+        if number ==  correctAnswer {
+            scoreTitle = "Correct"
+        }
+        else {
+            scoreTitle = "Wrong"
+        }
+        showingScore  = true
+    }
+    
+    
+    func askQuestion(){
+        countries.shuffle()
+         correctAnswer = Int.random(in: 0...2)
+    }
+    
+    
+    
 }
 
 #Preview {
